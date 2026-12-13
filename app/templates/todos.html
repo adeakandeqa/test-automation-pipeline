@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My todos · Todo Demo{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between;align-items:center">
+  <h1>My todos</h1>
+  <form method="post" action="/logout">
+    <span data-testid="welcome">Hi, {{ user }}</span>
+    <button type="submit" data-testid="logout-button">Log out</button>
+  </form>
+</header>
+
+<form method="post" action="/todos">
+  <input name="title" placeholder="What needs doing?" data-testid="new-todo" maxlength="100">
+  <button type="submit" data-testid="add-todo">Add</button>
+</form>
+
+{% if todos %}
+<ul data-testid="todo-list">
+  {% for t in todos %}
+  <li data-testid="todo-item">
+    <span class="{{ 'done' if t.done }}" data-testid="todo-title">{{ t.title }}</span>
+    <form class="inline" method="post" action="/todos/{{ t.id }}/toggle">
+      <button type="submit" data-testid="toggle-todo">{{ 'Undo' if t.done else 'Done' }}</button>
+    </form>
+    <form class="inline" method="post" action="/todos/{{ t.id }}/delete">
+      <button type="submit" data-testid="delete-todo">Delete</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p data-testid="empty-state">Nothing to do yet.</p>
+{% endif %}
+{% endblock %}

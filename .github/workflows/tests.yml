@@ -1,0 +1,81 @@
+name: Tests
+
+on:
+  pull_request:                 # every PR: smoke tests
+  push:
+    branches: [main]            # merges to main: full suite
+  schedule:
+    - cron: "0 2 * * *"         # nightly at 02:00 UTC: full suite
+  workflow_dispatch:            # run by hand from the Actions tab
+    inputs:
+      suite:
+        description: Which tests to run
+        type: choice
+        options: [full, smoke]
+        default: full
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE_URL: http://localhost:5000
+      # Uses repository secrets if you add them; otherwise the demo values.
+      TEST_USER: ${{ secrets.TEST_USER || 'demo' }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD || 'demo123' }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Start the app under test
+        run: docker compose up -d --build --wait app
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+
+      - name: Install test dependencies
+        run: |
+          pip install -r requirements-test.txt
+          playwright install --with-deps chromium
+
+      - name: Choose test suite
+        id: suite
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ inputs.suite }}" = "smoke" ]; then
+            echo "args=-m smoke" >> "$GITHUB_OUTPUT"
+            echo "name=smoke" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+            echo "name=full" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run ${{ steps.suite.outputs.name }} tests
+        # --reruns 1 retries a failed test once; reruns are listed in the report
+        # so flaky tests stay visible instead of being hidden.
+        run: pytest ${{ steps.suite.outputs.args }} --reruns 1
+
+      - name: Show app logs
+        if: failure()
+        run: docker compose logs app
+
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results-${{ steps.suite.outputs.name }}-${{ github.run_number }}
+          path: test-results/
+          retention-days: 14
+
+      - name: Stop the app
+        if: always()
+        run: docker compose down

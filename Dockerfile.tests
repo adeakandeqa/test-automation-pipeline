@@ -1,0 +1,13 @@
+# Test runner image: Playwright's official image already has the browsers
+# and their system libraries. The tag must match the playwright version in
+# requirements-test.txt.
+FROM mcr.microsoft.com/playwright/python:v1.66.0-noble
+
+WORKDIR /work
+COPY requirements-test.txt .
+RUN pip install --no-cache-dir -r requirements-test.txt
+
+COPY pytest.ini .
+COPY tests ./tests
+
+ENTRYPOINT ["pytest"]

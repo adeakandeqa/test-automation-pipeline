@@ -1,0 +1,36 @@
+# Start the app:                 docker compose up -d --build --wait app
+# Run all tests in a container:  docker compose --profile tests run --rm tests
+# Run only smoke tests:          docker compose --profile tests run --rm tests -m smoke
+# Stop everything:               docker compose --profile tests down
+
+services:
+  app:
+    build: ./app
+    ports:
+      - "5000:5000"
+    environment:
+      APP_USERNAME: ${TEST_USER:-demo}
+      APP_PASSWORD: ${TEST_PASSWORD:-demo123}
+      ENABLE_TEST_RESET: "true"
+      SECRET_KEY: ${SECRET_KEY:-local-dev-secret}
+    healthcheck:
+      # python:slim has no curl, so use Python itself to check the endpoint
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  # The test runner, packaged with browsers. Only started with --profile tests.
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: Dockerfile.tests
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://app:5000
+      TEST_USER: ${TEST_USER:-demo}
+      TEST_PASSWORD: ${TEST_PASSWORD:-demo123}
+    ipc: host  # recommended for Chromium in Docker
