@@ -1,6 +1,6 @@
 # CI/CD Test Automation Portfolio
 
-![Tests](https://github.com/YOUR_GITHUB_USERNAME/cicd-test-portfolio/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/deedorM/test-automation-pipeline/actions/workflows/tests.yml/badge.svg)
 
 UI and API tests for a small to-do web app, run automatically in **GitHub Actions** and **Jenkins**.
 
@@ -86,19 +86,18 @@ Both pipelines:
 
 ### Set up GitHub Actions
 
-1. Create a new **public** repository called `cicd-test-portfolio` on GitHub and push this folder to it:
+1. Create a new **public** repository called `test-automation-pipeline` on GitHub and push this folder to it:
    ```bash
    git init
    git add .
    git commit -m "Test automation project with CI pipelines"
    git branch -M main
-   git remote add origin https://github.com/YOUR_GITHUB_USERNAME/cicd-test-portfolio.git
+   git remote add origin https://github.com/deedorM/test-automation-pipeline.git
    git push -u origin main
    ```
 2. Open the **Actions** tab and watch the first run.
-3. Replace `YOUR_GITHUB_USERNAME` in the badge at the top of this README.
-4. Optional: add `TEST_USER` and `TEST_PASSWORD` under **Settings → Secrets and variables → Actions**. Without them, the pipeline uses the demo values.
-5. Download the report from the run's **Artifacts** section.
+3. Optional: add `TEST_USER` and `TEST_PASSWORD` under **Settings → Secrets and variables → Actions**. Without them, the pipeline uses the demo values.
+4. Download the report from the run's **Artifacts** section.
 
 ### Set up Jenkins (locally, in Docker)
 
