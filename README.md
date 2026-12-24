@@ -1,6 +1,6 @@
 # CI/CD Test Automation Portfolio
 
-![Tests](https://github.com/deedorM/test-automation-pipeline/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/adeakandeqa/test-automation-pipeline/actions/workflows/tests.yml/badge.svg)
 
 UI and API tests for a small to-do web app, run automatically in **GitHub Actions** and **Jenkins**.
 
@@ -92,7 +92,7 @@ Both pipelines:
    git add .
    git commit -m "Test automation project with CI pipelines"
    git branch -M main
-   git remote add origin https://github.com/deedorM/test-automation-pipeline.git
+   git remote add origin https://github.com/adeakandeqa/test-automation-pipeline.git
    git push -u origin main
    ```
 2. Open the **Actions** tab and watch the first run.
